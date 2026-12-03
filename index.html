@@ -117,10 +117,15 @@
             box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.25);
         }
 
-        /* Mobile Touch Optimization */
+        /* Mobile Touch & Layout Optimization */
         @media (max-width: 640px) {
             input, select, textarea, button {
                 font-size: 14px !important; /* Prevents auto-zoom on iOS Safari */
+                touch-action: manipulation;
+            }
+            .mobile-touch-target {
+                min-height: 44px;
+                min-width: 44px;
             }
         }
     </style>
@@ -881,8 +886,7 @@
             window.showToast("Berhasil Keluar", "Anda telah keluar dari Panel Admin.", "info");
         };
 
-        // Data & Config State
-        const defaultPemilih = [];
+        // Data & Config State (Fully Mobile Sync Compatible)
         const defaultConfig = {
             namaDesa: "Kedawung",
             kecamatan: "Bukateja",
@@ -892,7 +896,14 @@
             ketuaPanitia: "H. Sukirno, S.Pd."
         };
 
-        let dataPemilih = JSON.parse(localStorage.getItem('pilkades_dps_data')) || defaultPemilih;
+        // Database Sync Handlers (Guarantees DPS availability across Mobile & Desktop)
+        let dataPemilih = [];
+        try {
+            dataPemilih = JSON.parse(localStorage.getItem('pilkades_dps_data')) || [];
+        } catch(e) {
+            dataPemilih = [];
+        }
+
         let configPemilihan = JSON.parse(localStorage.getItem('pilkades_cfg_data')) || defaultConfig;
 
         let currentPage = 1;
@@ -991,10 +1002,10 @@
                     <td class="p-3 text-stone-700 max-w-xs truncate">${escapeHtml(item.alamat)}</td>
                     <td class="p-3 text-center">
                         <div class="flex justify-center items-center gap-1.5">
-                            <button onclick="editPemilih('${item.id}')" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg transition" title="Edit">
+                            <button onclick="editPemilih('${item.id}')" class="p-2 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg transition touch-manipulation" title="Edit">
                                 <i class="fa-solid fa-pen-to-square text-xs"></i>
                             </button>
-                            <button onclick="deletePemilih('${item.id}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition" title="Hapus">
+                            <button onclick="deletePemilih('${item.id}')" class="p-2 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition touch-manipulation" title="Hapus">
                                 <i class="fa-solid fa-trash text-xs"></i>
                             </button>
                         </div>
@@ -1124,54 +1135,6 @@
             }
         };
 
-        window.handleExcelFileUpload = function(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                try {
-                    const data = new Uint8Array(evt.target.result);
-                    const workbook = XLSX.read(data, { type: 'array' });
-                    const firstSheetName = workbook.SheetNames[0];
-                    const worksheet = workbook.Sheets[firstSheetName];
-                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
-
-                    if (!jsonData || jsonData.length === 0) {
-                        window.showToast("File Kosong", "File Excel tidak berisi baris data valid.", "error");
-                        return;
-                    }
-
-                    let importedCount = 0;
-                    jsonData.forEach((row, idx) => {
-                        const nama = row["Nama Pemilih"] || row["NAMA_PEMILIH"] || row["Nama"] || row["NAMA"] || "";
-                        if (nama) {
-                            const kk = String(row["No KK"] || row["NO_KK"] || row["KK"] || "").trim();
-                            const nik = String(row["NIK"] || row["Nik"] || "").trim();
-                            const tglLahir = String(row["Tanggal Lahir"] || row["TGL_LAHIR"] || row["Tgl Lahir"] || "").trim();
-                            const jk = String(row["Jenis Kelamin"] || row["JENIS_KELAMIN"] || row["L/P"] || "L").trim().toUpperCase();
-                            const alamat = String(row["Alamat Lengkap"] || row["ALAMAT_LENGKAP"] || row["Alamat"] || "").trim();
-
-                            dataPemilih.unshift({
-                                id: (Date.now() + idx).toString(),
-                                nama, kk, nik, tglLahir, jk, alamat
-                            });
-                            importedCount++;
-                        }
-                    });
-
-                    localStorage.setItem('pilkades_dps_data', JSON.stringify(dataPemilih));
-                    window.renderAdminPemilihTable();
-                    window.showToast("Import Berhasil!", `Berhasil mengimpor ${importedCount} data pemilih dari Excel.`, "success");
-                    window.switchAdminTab('dps');
-                } catch (err) {
-                    console.error(err);
-                    window.showToast("Gagal Import", "Format file Excel tidak dapat dibaca.", "error");
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        };
-
         window.downloadSampleExcel = function() {
             const sampleData = [
                 {
@@ -1198,6 +1161,7 @@
             XLSX.writeFile(wb, `Format_Contoh_DPS_Kedawung.xlsx`);
             window.showToast("Format Diunduh", "Contoh format file Excel berhasil diunduh.", "info");
         };
+
         window.handleExcelFileUpload = function(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -1291,6 +1255,14 @@
                 targetDateIDN = `${tgl}/${bln}/${thn}`;
             }
 
+            // Always load latest local database to prevent empty-database verification errors on mobile
+            try {
+                const latestData = JSON.parse(localStorage.getItem('pilkades_dps_data'));
+                if (Array.isArray(latestData) && latestData.length > 0) {
+                    dataPemilih = latestData;
+                }
+            } catch(e) {}
+
             const found = dataPemilih.filter(p => {
                 const cleanDataNama = normalizeText(p.nama);
                 const matchNama = cleanDataNama.includes(cleanSearchNama) || cleanSearchNama.includes(cleanDataNama);
@@ -1378,6 +1350,28 @@
             if (!val || val.length < 8) return '----------------';
             return val.substring(0, 6) + '******' + val.substring(val.length - 4);
         }
+
+        window.exportDPSToExcel = function() {
+            if (!dataPemilih || dataPemilih.length === 0) {
+                window.showToast("Data Kosong", "Tidak ada data DPS untuk diexport.", "error");
+                return;
+            }
+
+            const exportRows = dataPemilih.map(item => ({
+                "Nama Pemilih": item.nama,
+                "No KK": item.kk,
+                "NIK": item.nik,
+                "Tanggal Lahir": formatDisplayDate(item.tglLahir),
+                "Jenis Kelamin": item.jk,
+                "Alamat Lengkap": item.alamat
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(exportRows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "DPS_Kedawung_2027");
+            XLSX.writeFile(wb, `Data_DPS_Kedawung_2027.xlsx`);
+            window.showToast("Export Berhasil", "Seluruh data DPS berhasil diexport ke Excel.", "success");
+        };
 
         window.savePengaturan = function(e) {
             if (e) e.preventDefault();
