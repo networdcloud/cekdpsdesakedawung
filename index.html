@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PILKADES Desa Kedawung 2027 - Cek Data Pemilih</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS (XLSX) CDN for Excel Import/Export -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Cinzel -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        nusantara: {
+                            gold: '#D4AF37',
+                            goldlight: '#F5E6B3',
+                            wood: '#3D2314',
+                            wooddark: '#24140B',
+                            terracotta: '#8B3A2B',
+                            cream: '#FAF7F2',
+                            creambg: '#F4EFE6',
+                            accent: '#1E3A2B'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        ethno: ['Cinzel', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .clean-bg {
+            background: linear-gradient(135deg, #F4EFE6 0%, #FAF7F2 40%, #EFE8DA 100%);
+        }
+        
+        /* Dynamic Theme Backgrounds with Glassmorphism Contrast Overlays */
+        .bg-nusantara-bromo {
+            background-image: linear-gradient(to bottom, rgba(30, 15, 8, 0.45), rgba(15, 8, 4, 0.75)), url('https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .bg-nusantara-bali {
+            background-image: linear-gradient(to bottom, rgba(20, 10, 35, 0.45), rgba(10, 5, 20, 0.75)), url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .bg-nusantara-rajaampat {
+            background-image: linear-gradient(to bottom, rgba(8, 25, 20, 0.45), rgba(4, 15, 12, 0.75)), url('https://images.unsplash.com/photo-1516690561799-46d8f74f9abf?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .batik-overlay {
+            background-image: 
+                radial-gradient(#8B3A2B 0.6px, transparent 0.6px),
+                radial-gradient(#D4AF37 0.6px, #FAF7F2 0.6px);
+            background-size: 24px 24px;
+            background-position: 0 0, 12px 12px;
+            opacity: 0.05;
+        }
+
+        .nusantara-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.35), 0 0 20px rgba(212, 175, 55, 0.15);
+        }
+
+        .nusantara-header-badge {
+            background: linear-gradient(135deg, rgba(61, 35, 20, 0.9) 0%, rgba(36, 20, 11, 0.95) 100%);
+            border: 1px solid #D4AF37;
+            backdrop-filter: blur(8px);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #F3EFE6;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #4A2E1A;
+            border-radius: 4px;
+        }
+
+        /* ADMIN BACKGROUND NUSANTARA WITH GLASSMORPHISM UI/UX */
+        .admin-bg-nusantara {
+            background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.78), rgba(30, 20, 15, 0.88)), url('https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        .admin-glass-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            box-shadow: 0 15px 35px -5px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col justify-between antialiased selection:bg-nusantara-gold selection:text-white">
+
+    <!-- FLOATING TOAST NOTIFICATION CONTAINER -->
+    <div id="toastNotification" class="fixed top-5 right-5 z-[200] max-w-sm w-full transition-all duration-300 transform translate-x-full opacity-0 pointer-events-none">
+        <div class="bg-gradient-to-r from-nusantara-wood to-stone-900 border-2 border-nusantara-gold text-white p-4 rounded-2xl shadow-2xl flex items-start gap-3 relative overflow-hidden">
+            <div class="w-2 h-full bg-nusantara-gold absolute left-0 top-0 bottom-0"></div>
+            <div id="toastIconContainer" class="w-9 h-9 rounded-xl bg-amber-500/20 text-nusantara-gold flex items-center justify-center shrink-0 border border-nusantara-gold/40 text-lg">
+                <i id="toastIcon" class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="flex-grow pr-4">
+                <h4 id="toastTitle" class="font-bold text-xs text-nusantara-goldlight uppercase tracking-wider">Notifikasi</h4>
+                <p id="toastMessage" class="text-xs text-stone-200 mt-0.5 leading-relaxed font-medium">Pesan notifikasi...</p>
+            </div>
+            <button onclick="hideToast()" class="text-stone-400 hover:text-white transition">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- PUBLIC VIEW (SUPER CLEAN & MINIMALIST WITH ELEGANT NUSANTARA ACCENTS) -->
+    <div id="publicView" class="bg-nusantara-bromo min-h-screen flex flex-col justify-between relative overflow-hidden transition-all duration-700">
+        <div class="batik-overlay absolute inset-0 pointer-events-none"></div>
+
+        <!-- TOP MINIMAL HEADER (TRANSPARENT GLASSMORPHISM) -->
+        <header class="w-full max-w-5xl mx-auto px-6 py-4 flex justify-between items-center z-20 relative">
+            <!-- Tombol Login Admin Disamarkan dengan Teks Desa (Transparent Glass Effect) -->
+            <button id="loginNavBtn" onclick="openLoginModal()" class="relative z-[50] cursor-pointer inline-flex items-center gap-3 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md text-left shadow-lg border border-white/30 hover:border-nusantara-gold/80 hover:shadow-2xl transition-all duration-300 active:scale-95 group">
+                <div id="headerLogoContainer" class="w-8 h-8 rounded-full bg-nusantara-gold/90 text-nusantara-wood flex items-center justify-center font-bold text-xs shadow-md border border-white/40 overflow-hidden shrink-0">
+                    <i id="headerLogoIcon" class="fa-solid fa-landmark"></i>
+                    <img id="headerLogoImg" src="" alt="Logo Header" class="hidden w-full h-full object-cover">
+                </div>
+                <div>
+                    <span class="font-ethno font-bold text-xs md:text-sm text-nusantara-goldlight tracking-wider uppercase block leading-tight group-hover:text-white transition">DESA KEDAWUNG</span>
+                    <span class="text-[9px] font-bold text-amber-300/90 tracking-widest uppercase block">PEMILIHAN KEPALA DESA</span>
+                </div>
+            </button>
+            
+            <div></div>
+        </header>
+
+        <!-- CENTERED CLEAN SEARCH CONTAINER -->
+        <main class="flex-grow flex flex-col items-center justify-center px-4 py-6 z-10 w-full max-w-xl mx-auto">
+            
+            <!-- LOGO & TITLE BADGE (OPTIMIZED BALANCED LOGO SIZE WITH DOUBLE GOLD RING) -->
+            <div class="text-center mb-5 space-y-3">
+                <div class="inline-flex items-center justify-center w-28 h-28 rounded-full bg-white/90 shadow-2xl border-4 border-nusantara-gold p-1.5 mx-auto relative group transition transform hover:scale-105 backdrop-blur-sm">
+                    <div class="w-full h-full rounded-full border border-amber-300 p-1 flex items-center justify-center">
+                        <div id="mainLogoBox" class="w-full h-full rounded-full bg-gradient-to-br from-nusantara-wood via-[#2A170C] to-stone-900 flex flex-col items-center justify-center text-white p-1.5 overflow-hidden relative shadow-inner">
+                            <i id="mainLogoIcon" class="fa-solid fa-box-archive text-3xl text-nusantara-gold mb-1 filter drop-shadow"></i>
+                            <span id="mainLogoSubtext" class="text-[9px] font-extrabold text-nusantara-goldlight tracking-tighter uppercase leading-none text-center">PANITIA<br>2027</span>
+                            <img id="mainLogoImg" src="" alt="Logo Pemilihan" class="hidden absolute inset-0 w-full h-full object-cover rounded-full">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full nusantara-header-badge text-nusantara-goldlight text-[11px] font-bold shadow-lg mb-2">
+                        <i class="fa-solid fa-gem text-[9px] text-nusantara-gold"></i>
+                        <span id="badgePilkades">Pilkades Desa Kedawung 2027</span>
+                    </span>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-white drop-shadow-md tracking-tight font-ethno">Cek Data Pemilih</h1>
+                    <p class="text-xs md:text-sm text-stone-200 mt-1 font-medium drop-shadow" id="subTitleWilayah">Desa Kedawung • Kec. Bukateja, Kab. Purbalingga</p>
+                </div>
+            </div>
+
+            <!-- SEARCH CARD FORM -->
+            <div class="w-full nusantara-card backdrop-blur-xl rounded-3xl p-6 space-y-5 relative">
+                <!-- Motif Ornamen Garis Emas Nusantara -->
+                <div class="absolute top-0 left-1/2 -translate-x-1/2 w-24 h-1 bg-gradient-to-r from-transparent via-nusantara-gold to-transparent rounded-full"></div>
+
+                <p class="text-xs text-stone-700 text-center leading-relaxed font-semibold">
+                    Masukkan <strong class="text-nusantara-wood font-extrabold">Nama Lengkap</strong> dan <strong class="text-nusantara-wood font-extrabold">Tanggal Lahir</strong> sesuai KTP-el untuk memverifikasi status Anda di DPS.
+                </p>
+
+                <form onsubmit="handlePublicSearch(event)" class="space-y-4">
+                    <!-- INPUT NAMA LENGKAP -->
+                    <div>
+                        <label class="block text-xs font-bold text-nusantara-wood mb-1.5 uppercase tracking-wide">Nama Lengkap Pemilih</label>
+                        <div class="relative">
+                            <input type="text" id="publicSearchNama" required placeholder="Contoh: Ahmad Budiman"
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-stone-300 bg-amber-50/40 focus:bg-white focus:border-nusantara-gold focus:ring-4 focus:ring-nusantara-gold/20 outline-none text-slate-800 font-semibold text-xs md:text-sm transition shadow-sm">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+                                <i class="fa-regular fa-user text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DROPDOWN TANGGAL LAHIR -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1.5">
+                            <label class="block text-xs font-bold text-nusantara-wood uppercase tracking-wide">Tanggal Lahir (dd/mm/yyyy)</label>
+                            <span class="text-[10px] text-stone-500 font-semibold">Pilih Tgl / Bln / Thn</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <!-- Tanggal (dd) -->
+                            <select id="searchTgl" required class="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-amber-50/40 focus:bg-white focus:border-nusantara-gold outline-none text-xs font-semibold text-stone-800 shadow-sm">
+                                <option value="">dd</option>
+                                <script>
+                                    for(let i=1; i<=31; i++) {
+                                        let val = i < 10 ? '0'+i : ''+i;
+                                        document.write(`<option value="${val}">${val}</option>`);
+                                    }
+                                </script>
+                            </select>
+
+                            <!-- Bulan (mm) -->
+                            <select id="searchBulan" required class="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-amber-50/40 focus:bg-white focus:border-nusantara-gold outline-none text-xs font-semibold text-stone-800 shadow-sm">
+                                <option value="">mm</option>
+                                <option value="01">01 (Jan)</option>
+                                <option value="02">02 (Feb)</option>
+                                <option value="03">03 (Mar)</option>
+                                <option value="04">04 (Apr)</option>
+                                <option value="05">05 (Mei)</option>
+                                <option value="06">06 (Jun)</option>
+                                <option value="07">07 (Jul)</option>
+                                <option value="08">08 (Agu)</option>
+                                <option value="09">09 (Sep)</option>
+                                <option value="10">10 (Okt)</option>
+                                <option value="11">11 (Nov)</option>
+                                <option value="12">12 (Des)</option>
+                            </select>
+
+                            <!-- Tahun (yyyy) -->
+                            <select id="searchTahun" required class="w-full px-3 py-2.5 rounded-xl border border-stone-300 bg-amber-50/40 focus:bg-white focus:border-nusantara-gold outline-none text-xs font-semibold text-stone-800 shadow-sm">
+                                <option value="">yyyy</option>
+                                <script>
+                                    for(let y=2010; y>=1940; y--) {
+                                        document.write(`<option value="${y}">${y}</option>`);
+                                    }
+                                </script>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- BUTTONS -->
+                    <div class="flex items-center gap-2 pt-2">
+                        <button type="submit" class="flex-grow bg-gradient-to-r from-nusantara-wood via-[#4A2A18] to-nusantara-wooddark hover:from-nusantara-wooddark hover:to-stone-900 text-nusantara-goldlight font-bold py-3 px-6 rounded-xl shadow-xl border border-nusantara-gold/50 transition flex items-center justify-center gap-2 text-xs md:text-sm active:scale-[0.99]">
+                            <i class="fa-solid fa-magnifying-glass text-nusantara-gold text-xs"></i> Verifikasi Data Pemilih
+                        </button>
+                        <button type="button" onclick="resetPublicSearch()" class="p-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-nusantara-wood font-bold transition border border-amber-300/80 shadow-md" title="Reset Form">
+                            <i class="fa-solid fa-rotate-left text-sm"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- STATUS INFO CARD BELOW -->
+            <div id="statusInfoBox" class="w-full bg-white/90 backdrop-blur-md border border-nusantara-gold/40 rounded-2xl p-4 mt-5 flex items-start gap-3 shadow-lg">
+                <div class="w-8 h-8 rounded-full bg-amber-100 text-nusantara-terracotta flex items-center justify-center shrink-0 border border-amber-300">
+                    <i class="fa-solid fa-shield-check text-sm"></i>
+                </div>
+                <div class="text-xs text-stone-700 leading-relaxed">
+                    <strong class="font-bold block text-nusantara-wood">Sistem Verifikasi Otomatis DPS</strong>
+                    Isi nama dan tanggal lahir untuk memeriksa data Anda pada daftar pemilih resmi Pilkades Kedawung 2027.
+                </div>
+            </div>
+
+        </main>
+
+        <!-- DYNAMIC BACKGROUND SELECTOR (TRANSPARENT GLASSMORPHISM NUSANTARA THEME SWITCHER) -->
+        <div class="fixed bottom-16 left-4 z-30 bg-white/10 backdrop-blur-md p-1.5 rounded-2xl border border-white/30 shadow-2xl flex items-center gap-1.5 text-white">
+            <span class="text-[10px] font-bold text-amber-300 uppercase tracking-wide px-2 hidden sm:inline"><i class="fa-solid fa-mountain-sun mr-1"></i> Background:</span>
+            <button onclick="setNusantaraBg('bromo')" title="Gunung Bromo" class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-amber-600/40 hover:bg-amber-600/80 border border-amber-300/40 backdrop-blur-sm transition">Bromo</button>
+            <button onclick="setNusantaraBg('bali')" title="Pura Ulun Danu Bali" class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-purple-900/40 hover:bg-purple-800/80 border border-purple-300/40 backdrop-blur-sm transition">Bali</button>
+            <button onclick="setNusantaraBg('rajaampat')" title="Raja Ampat Papua" class="px-2.5 py-1 rounded-xl text-[10px] font-bold bg-emerald-900/40 hover:bg-emerald-800/80 border border-emerald-300/40 backdrop-blur-sm transition">Raja Ampat</button>
+        </div>
+
+        <!-- FOOTER (TRANSPARENT) -->
+        <footer class="w-full py-4 text-center z-20 relative border-t border-white/10 bg-black/20 backdrop-blur-md flex flex-col md:flex-row items-center justify-center px-6 gap-2">
+            <p class="text-[11px] font-semibold text-stone-200 drop-shadow" id="footerText">
+                © 2027 Panitia Pemilihan Kepala Desa Kedawung. Hak Cipta Dilindungi.
+            </p>
+        </footer>
+    </div>
+
+    <!-- ADMIN DASHBOARD CONTAINER (MINIMALIST NUSANTARA THEME WITH TRANSPARENT LEFT SIDEBAR) -->
+    <div id="adminDashboard" class="hidden min-h-screen admin-bg-nusantara text-slate-800 flex flex-col md:flex-row relative">
+        <!-- Sidebar Left Navigation (TRANSPARENT GLASSMORPHISM) -->
+        <aside class="w-full md:w-64 bg-black/30 backdrop-blur-xl text-white border-b md:border-b-0 md:border-r border-white/20 shrink-0 flex flex-col justify-between md:min-h-screen sticky top-0 z-30 shadow-2xl">
+            <div>
+                <!-- Brand Header -->
+                <div class="p-4 border-b border-white/15 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-full bg-nusantara-gold/90 text-nusantara-wooddark flex items-center justify-center font-bold text-xs shadow-md border border-white/30">
+                            <i class="fa-solid fa-crown text-xs"></i>
+                        </div>
+                        <div>
+                            <span class="font-ethno font-bold text-xs text-nusantara-goldlight tracking-wider block">ADMIN KEDAWUNG</span>
+                            <span class="text-[10px] text-stone-300 block font-medium">Panel Pilkades 2027</span>
+                        </div>
+                    </div>
+                    <!-- Mobile Menu Toggle -->
+                    <button onclick="toggleMobileAdminMenu()" class="md:hidden text-stone-300 hover:text-nusantara-gold p-1.5">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Vertical Menu Links -->
+                <div id="adminSidebarNav" class="hidden md:block p-3 space-y-1.5">
+                    <span class="text-[10px] uppercase font-bold text-stone-300/80 tracking-wider px-3 py-1 block">Menu Utama</span>
+                    
+                    <button onclick="switchAdminTab('dps')" id="tabBtn-dps" class="admin-tab-btn active-tab w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-3 transition bg-white/20 text-nusantara-goldlight border border-white/30 backdrop-blur-md shadow-lg">
+                        <i class="fa-solid fa-users w-4 text-center"></i> <span>Data DPS</span>
+                    </button>
+                    
+                    <button onclick="switchAdminTab('import')" id="tabBtn-import" class="admin-tab-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-3 transition text-stone-200 hover:text-white hover:bg-white/15 hover:border hover:border-white/20 backdrop-blur-sm">
+                        <i class="fa-solid fa-file-excel w-4 text-center text-emerald-400"></i> <span>Import & Export Excel</span>
+                    </button>
+                    
+                    <button onclick="switchAdminTab('pengaturan')" id="tabBtn-pengaturan" class="admin-tab-btn w-full text-left px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-3 transition text-stone-200 hover:text-white hover:bg-white/15 hover:border hover:border-white/20 backdrop-blur-sm">
+                        <i class="fa-solid fa-sliders w-4 text-center"></i> <span>Pengaturan</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sidebar Bottom Action -->
+            <div class="hidden md:block p-3 border-t border-white/15">
+                <button onclick="logoutAdmin()" class="w-full bg-red-600/30 hover:bg-red-600/50 text-red-200 px-3.5 py-2 rounded-xl text-xs font-semibold border border-red-400/40 flex items-center justify-center gap-2 transition backdrop-blur-md shadow">
+                    <i class="fa-solid fa-power-off text-[11px]"></i> <span>Keluar Admin</span>
+                </button>
+            </div>
+
+            <!-- Mobile Dropdown Menu -->
+            <div id="mobileAdminMenu" class="hidden md:hidden p-3 space-y-1 border-t border-white/15 bg-black/40 backdrop-blur-xl">
+                <button onclick="switchAdminTab('dps'); toggleMobileAdminMenu()" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-white bg-white/20 flex items-center gap-2">
+                    <i class="fa-solid fa-users"></i> Data DPS
+                </button>
+                <button onclick="switchAdminTab('import'); toggleMobileAdminMenu()" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-stone-200 hover:bg-white/10 flex items-center gap-2">
+                    <i class="fa-solid fa-file-excel text-emerald-400"></i> Import & Export Excel
+                </button>
+                <button onclick="switchAdminTab('pengaturan'); toggleMobileAdminMenu()" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-stone-200 hover:bg-white/10 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders"></i> Pengaturan
+                </button>
+                <button onclick="logoutAdmin()" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-red-300 hover:bg-red-500/20 flex items-center gap-2">
+                    <i class="fa-solid fa-power-off text-xs"></i> Keluar Admin
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Area -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 overflow-y-auto">
+
+            <!-- TAB 1: DATA DPS -->
+            <div id="tabContent-dps" class="space-y-4">
+                <!-- Action Bar -->
+                <div class="admin-glass-card rounded-2xl p-4 flex flex-col md:flex-row gap-3 justify-between items-center">
+                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                        <button onclick="openPemilihModal()" class="bg-nusantara-wood hover:bg-nusantara-wooddark text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-md flex items-center justify-center gap-1.5 border border-nusantara-gold/40 transition">
+                            <i class="fa-solid fa-plus text-nusantara-gold text-xs"></i> Tambah Pemilih
+                        </button>
+                        <button onclick="clearAllPemilihData()" class="bg-red-700/80 hover:bg-red-800 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-md flex items-center justify-center gap-1.5 border border-red-400/40 transition">
+                            <i class="fa-solid fa-trash-can text-xs"></i> Hapus Semua Data
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2 w-full md:w-auto">
+                        <!-- Entries Per Page Selector -->
+                        <div class="flex items-center gap-1.5 text-xs font-medium text-stone-700 bg-white/80 backdrop-blur-sm px-2.5 py-1.5 rounded-xl border border-stone-300">
+                            <span class="text-stone-500 font-bold">Show:</span>
+                            <select id="entriesPerPageSelect" onchange="changeEntriesPerPage(this.value)" class="bg-transparent font-bold text-nusantara-wood outline-none cursor-pointer">
+                                <option value="10" selected>10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+
+                        <!-- Search Input -->
+                        <div class="relative w-full md:w-64">
+                            <input type="text" id="adminSearchInput" onkeyup="filterAdminPemilihTable()" placeholder="Cari Nama, NIK, KK..." class="w-full pl-9 pr-3 py-1.5 rounded-xl border border-stone-300 bg-white/90 focus:bg-white focus:border-nusantara-gold outline-none text-xs font-semibold text-stone-800 shadow-sm">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-stone-400">
+                                <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABLE DPS DATA -->
+                <div class="admin-glass-card rounded-2xl overflow-hidden shadow-xl border border-stone-200">
+                    <div class="bg-gradient-to-r from-nusantara-wooddark to-nusantara-wood text-white px-4 py-3 flex justify-between items-center border-b border-nusantara-gold/40">
+                        <h3 class="font-ethno font-bold text-xs md:text-sm text-nusantara-goldlight tracking-wide flex items-center gap-2">
+                            <i class="fa-solid fa-table-list"></i> Daftar Pemilih Sementara (DPS)
+                        </h3>
+                        <span id="adminTotalBadge" class="bg-nusantara-gold text-nusantara-wooddark text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow">
+                            Total: 0 Pemilih
+                        </span>
+                    </div>
+
+                    <div class="overflow-x-auto custom-scrollbar">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-amber-100/80 text-nusantara-wood font-bold uppercase text-[10px] tracking-wider border-b border-amber-300/60">
+                        <th class="p-3 text-center w-12">No</th>
+                        <th class="p-3">Nama Pemilih</th>
+                        <th class="p-3">No. KK</th>
+                        <th class="p-3">NIK</th>
+                        <th class="p-3">Tgl Lahir (dd/mm/yyyy)</th>
+                        <th class="p-3 text-center">JK</th>
+                        <th class="p-3">Alamat Lengkap</th>
+                        <th class="p-3 text-center w-24">Aksi</th>
+                    </tr>
+                            </thead>
+                            <tbody id="pemilihTableBody" class="divide-y divide-stone-200/60 bg-white/70">
+                                <!-- Dynamic Rendered Rows -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PAGINATION FOOTER -->
+                    <div class="p-3 bg-stone-100/90 border-t border-stone-200 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs">
+                        <span id="paginationInfo" class="text-stone-600 font-medium text-[11px]">Menampilkan 0 data</span>
+                        <div id="paginationButtons" class="flex items-center gap-1">
+                            <!-- Dynamic Page Buttons -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: IMPORT & EXPORT EXCEL (LENGKAP DENGAN UPLOAD EXCEL FILE ZONE) -->
+            <div id="tabContent-import" class="hidden max-w-4xl mx-auto space-y-6">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <!-- IMPORT EXCEL CARD -->
+                    <div class="admin-glass-card rounded-2xl p-6 border border-stone-200 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xl shadow-sm border border-emerald-300">
+                                <i class="fa-solid fa-file-excel"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-ethno font-bold text-base text-nusantara-wood">Upload & Import File Excel</h3>
+                                <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                                    Unggah berkas spreadsheet (.xlsx / .xls / .csv) berisi data DPS untuk mengimpor atau memperbarui daftar pemilih secara otomatis.
+                                </p>
+                            </div>
+
+                            <!-- DRAG & DROP FILE ZONE -->
+                            <div onclick="document.getElementById('excelFileInput').click()" class="border-2 border-dashed border-emerald-400 hover:border-emerald-600 bg-emerald-50/60 hover:bg-emerald-100/80 rounded-2xl p-6 text-center cursor-pointer transition flex flex-col items-center justify-center group shadow-sm">
+                                <i class="fa-solid fa-cloud-arrow-up text-4xl text-emerald-600 group-hover:scale-110 transition duration-200 mb-2"></i>
+                                <span class="text-xs font-bold text-stone-800">Klik / Seret File Excel Ke Sini</span>
+                                <span class="text-[10px] text-stone-500 mt-1">Ekstensi yang didukung: .xlsx, .xls, .csv</span>
+                                <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleExcelFileUpload(event)">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-stone-200/80 mt-4 flex items-center justify-between text-xs">
+                            <button onclick="downloadSampleExcel()" class="text-emerald-700 hover:text-emerald-900 font-bold inline-flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-download"></i> Unduh Format Contoh (.xlsx)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- EXPORT & RESET DATA CARD -->
+                    <div class="admin-glass-card rounded-2xl p-6 border border-stone-200 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-xl shadow-sm border border-amber-300">
+                                <i class="fa-solid fa-file-export"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-ethno font-bold text-base text-nusantara-wood">Export Data & Reset DPS</h3>
+                                <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                                    Unduh seluruh data DPS saat ini ke format Excel sebagai cadangan offline, atau kosongkan database untuk menggantinya dengan data baru.
+                                </p>
+                            </div>
+
+                            <div class="space-y-2.5 pt-2">
+                                <button onclick="exportDPSToExcel()" class="w-full bg-gradient-to-r from-emerald-700 to-emerald-800 hover:from-emerald-800 hover:to-emerald-900 text-white font-bold py-3 px-4 rounded-xl shadow-md border border-emerald-500/50 flex items-center justify-center gap-2 text-xs transition">
+                                    <i class="fa-solid fa-file-excel text-emerald-200 text-sm"></i> Export Data DPS ke Excel (.xlsx)
+                                </button>
+                                
+                                <button onclick="clearAllPemilihData()" class="w-full bg-red-600/90 hover:bg-red-700 text-white font-bold py-3 px-4 rounded-xl shadow-md border border-red-400 flex items-center justify-center gap-2 text-xs transition">
+                                    <i class="fa-solid fa-trash-can text-sm"></i> Hapus Semua Data DPS
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-stone-200/80 mt-4 text-[11px] text-stone-500">
+                            <i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> Data yang di-export akan mencakup seluruh daftar warga terdaftar.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: PENGATURAN PEMILIHAN -->
+            <div id="tabContent-pengaturan" class="hidden max-w-3xl mx-auto space-y-6">
+                <div class="admin-glass-card rounded-2xl p-6 border border-stone-200">
+                    <div class="flex items-center gap-3 border-b border-stone-200/80 pb-4 mb-5">
+                        <div class="w-9 h-9 rounded-xl bg-nusantara-wood text-nusantara-gold flex items-center justify-center font-bold shadow-sm">
+                            <i class="fa-solid fa-sliders text-sm"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-ethno font-bold text-base text-nusantara-wood">Konfigurasi Umum Pemilihan</h3>
+                            <p class="text-xs text-stone-600">Atur parameter informasi desa, logo, dan panitia PILKADES Kedawung</p>
+                        </div>
+                    </div>
+
+                    <form onsubmit="savePengaturan(event)" class="space-y-4 text-xs">
+                        <!-- FITUR UPLOAD LOGO DESA / PANITIA -->
+                        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4 shadow-sm">
+                            <div class="w-16 h-16 rounded-full bg-white shadow-md border-2 border-nusantara-gold flex items-center justify-center overflow-hidden shrink-0 relative group">
+                                <i id="previewLogoIcon" class="fa-solid fa-landmark text-2xl text-nusantara-wood"></i>
+                                <img id="previewLogoImg" src="" alt="Preview Logo" class="hidden w-full h-full object-cover">
+                            </div>
+                            <div class="flex-grow text-center sm:text-left space-y-1">
+                                <label class="block font-bold text-stone-800 text-xs">Upload Logo Panitia / Desa</label>
+                                <p class="text-[11px] text-stone-600">Pilih gambar logo (.png, .jpg, .svg). Logo akan otomatis diterapkan di tampilan depan.</p>
+                                <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 pt-1">
+                                    <button type="button" onclick="document.getElementById('logoFileInput').click()" class="bg-nusantara-wood hover:bg-nusantara-wooddark text-white px-3 py-1.5 rounded-xl font-bold text-[11px] border border-nusantara-gold/40 flex items-center gap-1.5 shadow-sm transition">
+                                        <i class="fa-solid fa-upload text-nusantara-gold"></i> Pilih File Logo
+                                    </button>
+                                    <button type="button" onclick="resetLogoToDefault()" id="resetLogoBtn" class="hidden bg-stone-200 hover:bg-stone-300 text-stone-700 px-2.5 py-1.5 rounded-xl font-bold text-[11px] transition">
+                                        Hapus Logo Kustom
+                                    </button>
+                                    <input type="file" id="logoFileInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-bold text-stone-700 mb-1">Nama Desa</label>
+                                <input type="text" id="cfgNamaDesa" required class="w-full p-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-nusantara-gold outline-none bg-white/90">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-stone-700 mb-1">Tahun Pemilihan</label>
+                                <input type="text" id="cfgTahun" required class="w-full p-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-nusantara-gold outline-none bg-white/90">
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-bold text-stone-700 mb-1">Kecamatan</label>
+                                <input type="text" id="cfgKecamatan" required class="w-full p-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-nusantara-gold outline-none bg-white/90">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-stone-700 mb-1">Kabupaten</label>
+                                <input type="text" id="cfgKabupaten" required class="w-full p-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-nusantara-gold outline-none bg-white/90">
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block font-bold text-stone-700 mb-1">Tanggal Pemungutan Suara</label>
+                                <input type="text" id="cfgTanggal" required class="w-full p-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-nusantara-gold outline-none bg-white/90">
+                            </div>
+                            <div>
+                                <label class="block font-bold text-stone-700 mb-1">Nama Ketua Panitia</label>
+                                <input type="text" id="cfgKetuaPanitia" required class="w-full p-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-nusantara-gold outline-none bg-white/90">
+                            </div>
+                        </div>
+
+                        <div class="pt-4 border-t border-stone-200 flex justify-end">
+                            <button type="submit" class="bg-nusantara-wood hover:bg-nusantara-wooddark text-white px-5 py-2.5 rounded-xl font-bold shadow-md flex items-center gap-1.5 transition">
+                                <i class="fa-solid fa-floppy-disk text-nusantara-gold text-xs"></i> Simpan Pengaturan
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: LOGIN ADMIN -->
+    <div id="loginModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border-2 border-nusantara-gold animate-in fade-in zoom-in duration-150 m-auto">
+            <div class="bg-gradient-to-r from-nusantara-wooddark to-nusantara-wood text-white p-6 text-center relative border-b border-nusantara-gold/40">
+                <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-stone-400 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <div class="w-12 h-12 rounded-full bg-nusantara-gold text-nusantara-wooddark flex items-center justify-center font-bold mx-auto mb-2 shadow">
+                    <i class="fa-solid fa-user-shield text-xl"></i>
+                </div>
+                <h3 class="font-ethno font-bold text-lg text-nusantara-goldlight">Login Panitia Admin</h3>
+                <p class="text-xs text-stone-300">Masuk untuk mengelola Data Pemilih & Excel DPS</p>
+            </div>
+
+            <form onsubmit="handleLoginSubmit(event)" class="p-6 space-y-4">
+                <div id="loginErrorMsg" class="hidden p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600 font-medium">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i> Username atau password salah!
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Username Admin</label>
+                    <input type="text" id="loginUser" required placeholder="Masukkan username" class="w-full p-3 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-nusantara-wood outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                    <input type="password" id="loginPass" required placeholder="Masukkan password" class="w-full p-3 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-nusantara-wood outline-none">
+                </div>
+
+                <!-- Teks Demo Login Disembunyikan / Hidden -->
+
+                <div class="pt-2 flex gap-2">
+                    <button type="button" onclick="closeLoginModal()" class="w-1/3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-100 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="w-2/3 py-2.5 rounded-xl bg-nusantara-wood hover:bg-nusantara-wooddark text-white text-xs font-bold shadow-md transition">
+                        Masuk Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: FORM TAMBAH / EDIT PEMILIH -->
+    <div id="pemilihModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border-2 border-nusantara-gold animate-in fade-in zoom-in duration-150 m-auto">
+            <div class="bg-gradient-to-r from-nusantara-wooddark to-nusantara-wood text-white p-5 flex justify-between items-center border-b border-nusantara-gold/40">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-nusantara-gold text-nusantara-wood flex items-center justify-center font-bold text-sm shadow">
+                        <i class="fa-solid fa-user-pen"></i>
+                    </div>
+                    <h3 id="pemilihModalTitle" class="font-ethno font-bold text-sm text-nusantara-goldlight tracking-wide flex items-center gap-1.5">
+                        <i class="fa-solid fa-user-plus"></i> Tambah Data Pemilih
+                    </h3>
+                </div>
+                <button onclick="closePemilihModal()" class="text-stone-300 hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="savePemilihData(event)" class="p-5 space-y-3.5 text-xs">
+                <input type="hidden" id="pmhId">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-stone-700 mb-1">Nama Lengkap Pemilih *</label>
+                        <input type="text" id="pmhNama" required placeholder="Contoh: Ahmad Budiman" class="w-full p-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-nusantara-gold outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-stone-700 mb-1">Tanggal Lahir (dd/mm/yyyy) *</label>
+                        <input type="text" id="pmhTglLahir" required placeholder="15/08/1985" class="w-full p-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-nusantara-gold outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-stone-700 mb-1">Nomor KK (16 Digit) *</label>
+                        <input type="text" id="pmhKK" maxlength="16" required placeholder="3303..." class="w-full p-2.5 rounded-xl border border-stone-300 font-mono focus:ring-2 focus:ring-nusantara-gold outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-stone-700 mb-1">NIK (16 Digit) *</label>
+                        <input type="text" id="pmhNIK" maxlength="16" required placeholder="3303..." class="w-full p-2.5 rounded-xl border border-stone-300 font-mono focus:ring-2 focus:ring-nusantara-gold outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Jenis Kelamin *</label>
+                    <select id="pmhJK" required class="w-full p-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-nusantara-gold outline-none bg-white">
+                        <option value="L">Laki-laki (L)</option>
+                        <option value="P">Perempuan (P)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block font-bold text-stone-700 mb-1">Alamat Lengkap *</label>
+                    <textarea id="pmhAlamat" rows="2" required placeholder="RT 01 / RW 01 Dusun Krajan" class="w-full p-2.5 rounded-xl border border-stone-300 focus:ring-2 focus:ring-nusantara-gold outline-none"></textarea>
+                </div>
+
+                <div class="pt-3 border-t border-stone-200 flex justify-end gap-2">
+                    <button type="button" onclick="closePemilihModal()" class="px-4 py-2 rounded-xl border border-stone-300 text-stone-600 font-bold hover:bg-stone-100 transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-nusantara-wood hover:bg-nusantara-wooddark text-white font-bold shadow-md transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk text-nusantara-gold text-xs"></i> Simpan Data
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: POP-UP HASIL PENCARIAN PUBLIK (DIFORMAT POP-UP RAPI & JELAS) -->
+    <div id="searchResultModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-[150] hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden border-2 border-nusantara-gold my-auto relative animate-in fade-in zoom-in duration-200">
+            <!-- Header Modal Pop-up -->
+            <div class="bg-gradient-to-r from-nusantara-wooddark via-nusantara-wood to-stone-900 text-white p-5 flex justify-between items-center border-b border-nusantara-gold/40">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-nusantara-gold text-nusantara-wood flex items-center justify-center font-bold text-sm shadow">
+                        <i class="fa-solid fa-address-card"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-ethno font-bold text-sm text-nusantara-goldlight tracking-wide">Status Pemilih DPS</h3>
+                        <p class="text-[10px] text-stone-300">Hasil Verifikasi Resmi Pilkades 2027</p>
+                    </div>
+                </div>
+                <button onclick="closeSearchResultModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-stone-300 hover:text-white transition flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Content Area Pop-up -->
+            <div id="modalSearchResultContent" class="p-6 space-y-4 max-h-[75vh] overflow-y-auto custom-scrollbar">
+                <!-- Dynamically Rendered Results -->
+            </div>
+
+            <!-- Footer Pop-up -->
+            <div class="bg-stone-100 p-4 border-t border-stone-200 flex justify-end">
+                <button onclick="closeSearchResultModal()" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-nusantara-wood hover:bg-nusantara-wooddark text-white font-bold text-xs shadow-md transition">
+                    Tutup Informasi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT SYSTEM LOGIC -->
+    <script>
+        // Explicit Global Bindings for all UI & Modal Functions defined FIRST
+        window.openLoginModal = function() {
+            const modal = document.getElementById('loginModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                const errBox = document.getElementById('loginErrorMsg');
+                if (errBox) errBox.classList.add('hidden');
+                setTimeout(() => {
+                    const userInput = document.getElementById('loginUser');
+                    if (userInput) userInput.focus();
+                }, 100);
+            }
+        };
+
+        window.closeLoginModal = function() {
+            const modal = document.getElementById('loginModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        window.openPemilihModal = function(id = null) {
+            const modal = document.getElementById('pemilihModal');
+            const title = document.getElementById('pemilihModalTitle');
+            if (!modal) return;
+
+            document.getElementById('pmhId').value = '';
+            document.getElementById('pmhNama').value = '';
+            document.getElementById('pmhKK').value = '';
+            document.getElementById('pmhNIK').value = '';
+            document.getElementById('pmhTglLahir').value = '';
+            document.getElementById('pmhJK').value = 'L';
+            document.getElementById('pmhAlamat').value = '';
+
+            if (id && typeof dataPemilih !== 'undefined') {
+                const item = dataPemilih.find(p => String(p.id) === String(id));
+                if (item) {
+                    if (title) title.innerHTML = `<i class="fa-solid fa-user-pen"></i> Edit Data Pemilih`;
+                    document.getElementById('pmhId').value = item.id;
+                    document.getElementById('pmhNama').value = item.nama;
+                    document.getElementById('pmhKK').value = item.kk;
+                    document.getElementById('pmhNIK').value = item.nik;
+                    document.getElementById('pmhTglLahir').value = item.tglLahir || '';
+                    document.getElementById('pmhJK').value = item.jk || 'L';
+                    document.getElementById('pmhAlamat').value = item.alamat;
+                }
+            } else {
+                if (title) title.innerHTML = `<i class="fa-solid fa-user-plus"></i> Tambah Data Pemilih`;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closePemilihModal = function() {
+            const modal = document.getElementById('pemilihModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        window.openSearchResultModal = function() {
+            const modal = document.getElementById('searchResultModal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        };
+
+        window.closeSearchResultModal = function() {
+            const modal = document.getElementById('searchResultModal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        window.showAdminDashboard = function() {
+            const publicView = document.getElementById('publicView');
+            const adminDashboard = document.getElementById('adminDashboard');
+            if (publicView) publicView.classList.add('hidden');
+            if (adminDashboard) adminDashboard.classList.remove('hidden');
+            if (typeof window.renderAdminPemilihTable === 'function') {
+                window.renderAdminPemilihTable();
+            }
+        };
+
+        window.showPublicView = function() {
+            const publicView = document.getElementById('publicView');
+            const adminDashboard = document.getElementById('adminDashboard');
+            if (publicView) publicView.classList.remove('hidden');
+            if (adminDashboard) adminDashboard.classList.add('hidden');
+        };
+
+        window.showToast = function(title, message, type = 'info') {
+            const toast = document.getElementById('toastNotification');
+            const toastTitle = document.getElementById('toastTitle');
+            const toastMessage = document.getElementById('toastMessage');
+            const toastIcon = document.getElementById('toastIcon');
+
+            if (!toast) return;
+
+            toastTitle.innerText = title;
+            toastMessage.innerText = message;
+
+            if (type === 'success') {
+                toastIcon.className = 'fa-solid fa-circle-check text-emerald-400';
+            } else if (type === 'error') {
+                toastIcon.className = 'fa-solid fa-circle-xmark text-red-400';
+            } else {
+                toastIcon.className = 'fa-solid fa-circle-info text-amber-400';
+            }
+
+            toast.classList.remove('translate-x-full', 'opacity-0', 'pointer-events-none');
+            
+            if (window.toastTimeout) clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                window.hideToast();
+            }, 3500);
+        };
+
+        window.hideToast = function() {
+            const toast = document.getElementById('toastNotification');
+            if (toast) toast.classList.add('translate-x-full', 'opacity-0', 'pointer-events-none');
+        };
+
+        window.handleLoginSubmit = function(event) {
+            if (event) event.preventDefault();
+            const user = document.getElementById('loginUser').value.trim();
+            const pass = document.getElementById('loginPass').value.trim();
+            const errorMsg = document.getElementById('loginErrorMsg');
+
+            if (user === 'admin' && pass === 'admin123') {
+                sessionStorage.setItem('pilkades_admin_logged', 'true');
+                window.closeLoginModal();
+                window.showAdminDashboard();
+                window.showToast("Berhasil Login Admin!", "Selamat datang kembali di Dashboard Panitia Pilkades.", "success");
+            } else {
+                if (errorMsg) errorMsg.classList.remove('hidden');
+            }
+        };
+
+        window.logoutAdmin = function() {
+            sessionStorage.removeItem('pilkades_admin_logged');
+            window.showPublicView();
+            window.showToast("Berhasil Keluar", "Anda telah keluar dari Panel Admin.", "info");
+        };
+
+        // Data & Config State
+        const defaultPemilih = [];
+        const defaultConfig = {
+            namaDesa: "Kedawung",
+            kecamatan: "Bukateja",
+            kabupaten: "Purbalingga",
+            tahun: "2027",
+            tanggal: "14 Juni 2027",
+            ketuaPanitia: "H. Sukirno, S.Pd."
+        };
+
+        let dataPemilih = JSON.parse(localStorage.getItem('pilkades_dps_data')) || defaultPemilih;
+        let configPemilihan = JSON.parse(localStorage.getItem('pilkades_cfg_data')) || defaultConfig;
+
+        let currentPage = 1;
+        let entriesPerPage = 10;
+        let currentFilteredData = null;
+
+        window.switchAdminTab = function(tabName) {
+            ['dps', 'import', 'pengaturan'].forEach(tab => {
+                const content = document.getElementById(`tabContent-${tab}`);
+                const btn = document.getElementById(`tabBtn-${tab}`);
+                if (content) content.classList.add('hidden');
+                if (btn) {
+                    btn.classList.remove('bg-white/20', 'text-nusantara-goldlight', 'border', 'border-white/30', 'shadow-lg');
+                    btn.classList.add('text-stone-200');
+                }
+            });
+
+            const targetContent = document.getElementById(`tabContent-${tabName}`);
+            const targetBtn = document.getElementById(`tabBtn-${tabName}`);
+            if (targetContent) targetContent.classList.remove('hidden');
+            if (targetBtn) {
+                targetBtn.classList.add('bg-white/20', 'text-nusantara-goldlight', 'border', 'border-white/30', 'shadow-lg');
+                targetBtn.classList.remove('text-stone-200');
+            }
+        };
+
+        function formatDisplayDate(dateStr) {
+            if (!dateStr || dateStr === '-') return '-';
+            const str = String(dateStr).trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+                const parts = str.split('-');
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+            return str;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        window.renderAdminPemilihTable = function(filteredData = null) {
+            const tbody = document.getElementById('pemilihTableBody');
+            const badge = document.getElementById('adminTotalBadge');
+            const pageInfo = document.getElementById('paginationInfo');
+            const pageBtns = document.getElementById('paginationButtons');
+            if (!tbody) return;
+
+            if (filteredData !== null) {
+                currentFilteredData = filteredData;
+            } else if (!document.getElementById('adminSearchInput') || !document.getElementById('adminSearchInput').value.trim()) {
+                currentFilteredData = null;
+            }
+
+            const list = currentFilteredData !== null ? currentFilteredData : dataPemilih;
+            const totalItems = list.length;
+            if (badge) badge.innerText = `Total: ${totalItems} Pemilih`;
+
+            if (totalItems === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="p-8 text-center text-stone-500 font-medium">
+                            <i class="fa-solid fa-folder-open text-3xl mb-2 text-stone-300 block"></i>
+                            Belum ada data pemilih. Silakan tambah data atau import dari file Excel.
+                        </td>
+                    </tr>
+                `;
+                if (pageInfo) pageInfo.innerText = "Menampilkan 0 data";
+                if (pageBtns) pageBtns.innerHTML = "";
+                return;
+            }
+
+            const totalPages = Math.ceil(totalItems / entriesPerPage);
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+
+            const startIndex = (currentPage - 1) * entriesPerPage;
+            const endIndex = Math.min(startIndex + entriesPerPage, totalItems);
+            const paginatedItems = list.slice(startIndex, endIndex);
+
+            tbody.innerHTML = paginatedItems.map((item, index) => {
+                const actualIndex = startIndex + index + 1;
+                return `
+                <tr class="hover:bg-amber-50/50 transition border-b border-stone-200/40">
+                    <td class="p-3 font-semibold text-stone-600 text-center">${actualIndex}</td>
+                    <td class="p-3 font-bold text-slate-800">${escapeHtml(item.nama)}</td>
+                    <td class="p-3 font-mono text-stone-600">${escapeHtml(item.kk)}</td>
+                    <td class="p-3 font-mono text-stone-600">${escapeHtml(item.nik)}</td>
+                    <td class="p-3 text-stone-700 font-semibold">${escapeHtml(formatDisplayDate(item.tglLahir))}</td>
+                    <td class="p-3 font-bold text-center ${item.jk === 'L' ? 'text-blue-600' : 'text-pink-600'}">${escapeHtml(item.jk)}</td>
+                    <td class="p-3 text-stone-700 max-w-xs truncate">${escapeHtml(item.alamat)}</td>
+                    <td class="p-3 text-center">
+                        <div class="flex justify-center items-center gap-1.5">
+                            <button onclick="editPemilih('${item.id}')" class="p-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg transition" title="Edit">
+                                <i class="fa-solid fa-pen-to-square text-xs"></i>
+                            </button>
+                            <button onclick="deletePemilih('${item.id}')" class="p-1.5 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg transition" title="Hapus">
+                                <i class="fa-solid fa-trash text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+            }).join('');
+
+            if (pageInfo) {
+                pageInfo.innerText = `Menampilkan ${startIndex + 1} - ${endIndex} dari ${totalItems} data`;
+            }
+
+            if (pageBtns) {
+                let btnsHtml = `
+                    <button onclick="goToPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white hover:bg-amber-50 disabled:opacity-40 disabled:cursor-not-allowed font-bold">
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                    </button>
+                `;
+
+                for (let p = 1; p <= totalPages; p++) {
+                    if (p === 1 || p === totalPages || (p >= currentPage - 1 && p <= currentPage + 1)) {
+                        btnsHtml += `
+                            <button onclick="goToPage(${p})" class="px-3 py-1 rounded-lg font-bold border ${p === currentPage ? 'bg-nusantara-wood text-nusantara-gold border-nusantara-gold shadow' : 'bg-white text-stone-700 border-stone-300 hover:bg-amber-50'}">
+                                ${p}
+                            </button>
+                        `;
+                    } else if (p === currentPage - 2 || p === currentPage + 2) {
+                        btnsHtml += `<span class="px-1 text-stone-400">...</span>`;
+                    }
+                }
+
+                btnsHtml += `
+                    <button onclick="goToPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border border-stone-300 bg-white hover:bg-amber-50 disabled:opacity-40 disabled:cursor-not-allowed font-bold">
+                        <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                    </button>
+                `;
+
+                pageBtns.innerHTML = btnsHtml;
+            }
+        };
+
+        window.filterAdminPemilihTable = function() {
+            const q = document.getElementById('adminSearchInput').value.toLowerCase().trim();
+            currentPage = 1;
+            if (!q) {
+                window.renderAdminPemilihTable(null);
+                return;
+            }
+            const filtered = dataPemilih.filter(p => 
+                p.nama.toLowerCase().includes(q) ||
+                p.nik.includes(q) ||
+                p.kk.includes(q) ||
+                p.alamat.toLowerCase().includes(q)
+            );
+            window.renderAdminPemilihTable(filtered);
+        };
+
+        window.goToPage = function(pageNumber) {
+            currentPage = parseInt(pageNumber, 10) || 1;
+            window.renderAdminPemilihTable();
+        };
+
+        window.changeEntriesPerPage = function(value) {
+            entriesPerPage = parseInt(value, 10) || 10;
+            currentPage = 1;
+            window.renderAdminPemilihTable();
+        };
+
+        window.clearAllPemilihData = function() {
+            if (confirm("PERINGATAN HAPUS: Apakah Anda yakin ingin menghapus SELURUH data DPS? Data yang dihapus tidak dapat dikembalikan!")) {
+                dataPemilih = [];
+                currentFilteredData = null;
+                currentPage = 1;
+                localStorage.setItem('pilkades_dps_data', JSON.stringify(dataPemilih));
+                window.renderAdminPemilihTable();
+                window.showToast("Data Dikosongkan", "Seluruh data DPS telah berhasil dihapus.", "success");
+            }
+        };
+
+        window.savePemilihData = function(e) {
+            if (e) e.preventDefault();
+            const id = document.getElementById('pmhId').value;
+            const nama = document.getElementById('pmhNama').value.trim();
+            const kk = document.getElementById('pmhKK').value.trim();
+            const nik = document.getElementById('pmhNIK').value.trim();
+            const tglLahir = document.getElementById('pmhTglLahir').value;
+            const jk = document.getElementById('pmhJK').value;
+            const alamat = document.getElementById('pmhAlamat').value.trim();
+
+            if (id) {
+                const idx = dataPemilih.findIndex(p => String(p.id) === String(id));
+                if (idx !== -1) {
+                    dataPemilih[idx] = { id, nama, kk, nik, tglLahir, jk, alamat };
+                }
+            } else {
+                const newObj = {
+                    id: Date.now().toString(),
+                    nama, kk, nik, tglLahir, jk, alamat
+                };
+                dataPemilih.unshift(newObj);
+            }
+
+            localStorage.setItem('pilkades_dps_data', JSON.stringify(dataPemilih));
+            window.closePemilihModal();
+            window.renderAdminPemilihTable();
+            window.showToast("Data Tersimpan", "Data pemilih berhasil diperbarui.", "success");
+        };
+
+        // EXPLICIT GLOBAL BINDING FOR EDIT & DELETE PEMILIH (FIXED)
+        window.editPemilih = function(id) {
+            window.openPemilihModal(id);
+        };
+
+        window.deletePemilih = function(id) {
+            if (!id) return;
+            const target = dataPemilih.find(p => String(p.id) === String(id));
+            const targetNama = target ? target.nama : "pemilih ini";
+            
+            if (confirm(`Apakah Anda yakin ingin menghapus data atas nama "${targetNama}"?`)) {
+                dataPemilih = dataPemilih.filter(p => String(p.id) !== String(id));
+                if (currentFilteredData !== null) {
+                    currentFilteredData = currentFilteredData.filter(p => String(p.id) !== String(id));
+                }
+                localStorage.setItem('pilkades_dps_data', JSON.stringify(dataPemilih));
+                window.renderAdminPemilihTable();
+                window.showToast("Data Terhapus", `Data pemilih ${targetNama} berhasil dihapus.`, "success");
+            }
+        };
+
+        window.handleExcelFileUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+                    if (!jsonData || jsonData.length === 0) {
+                        window.showToast("File Kosong", "File Excel tidak berisi baris data valid.", "error");
+                        return;
+                    }
+
+                    let importedCount = 0;
+                    jsonData.forEach((row, idx) => {
+                        const nama = row["Nama Pemilih"] || row["NAMA_PEMILIH"] || row["Nama"] || row["NAMA"] || "";
+                        if (nama) {
+                            const kk = String(row["No KK"] || row["NO_KK"] || row["KK"] || "").trim();
+                            const nik = String(row["NIK"] || row["Nik"] || "").trim();
+                            const tglLahir = String(row["Tanggal Lahir"] || row["TGL_LAHIR"] || row["Tgl Lahir"] || "").trim();
+                            const jk = String(row["Jenis Kelamin"] || row["JENIS_KELAMIN"] || row["L/P"] || "L").trim().toUpperCase();
+                            const alamat = String(row["Alamat Lengkap"] || row["ALAMAT_LENGKAP"] || row["Alamat"] || "").trim();
+
+                            dataPemilih.unshift({
+                                id: (Date.now() + idx).toString(),
+                                nama, kk, nik, tglLahir, jk, alamat
+                            });
+                            importedCount++;
+                        }
+                    });
+
+                    localStorage.setItem('pilkades_dps_data', JSON.stringify(dataPemilih));
+                    window.renderAdminPemilihTable();
+                    window.showToast("Import Berhasil!", `Berhasil mengimpor ${importedCount} data pemilih dari Excel.`, "success");
+                    window.switchAdminTab('dps');
+                } catch (err) {
+                    console.error(err);
+                    window.showToast("Gagal Import", "Format file Excel tidak dapat dibaca.", "error");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        };
+
+        window.downloadSampleExcel = function() {
+            const sampleData = [
+                {
+                    "Nama Pemilih": "Contoh Nama Warga 1",
+                    "No KK": "3303123456780001",
+                    "NIK": "3303121508850001",
+                    "Tanggal Lahir": "15/08/1985",
+                    "Jenis Kelamin": "L",
+                    "Alamat Lengkap": "RT 01 / RW 01 Dusun Krajan"
+                },
+                {
+                    "Nama Pemilih": "Contoh Nama Warga 2",
+                    "No KK": "3303123456780002",
+                    "NIK": "3303125210900002",
+                    "Tanggal Lahir": "12/10/1990",
+                    "Jenis Kelamin": "P",
+                    "Alamat Lengkap": "RT 03 / RW 02 Dusun Kedawung"
+                }
+            ];
+
+            const ws = XLSX.utils.json_to_sheet(sampleData);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Format_DPS_Kedawung");
+            XLSX.writeFile(wb, `Format_Contoh_DPS_Kedawung.xlsx`);
+            window.showToast("Format Diunduh", "Contoh format file Excel berhasil diunduh.", "info");
+        };
+        window.handleExcelFileUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const data = new Uint8Array(evt.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: "" });
+
+                    if (!jsonData || jsonData.length === 0) {
+                        window.showToast("File Kosong", "File Excel tidak berisi baris data valid.", "error");
+                        return;
+                    }
+
+                    let importedCount = 0;
+                    jsonData.forEach((row, idx) => {
+                        const nama = row["Nama Pemilih"] || row["NAMA_PEMILIH"] || row["Nama"] || row["NAMA"] || "";
+                        if (nama) {
+                            const kk = String(row["No KK"] || row["NO_KK"] || row["KK"] || "").trim();
+                            const nik = String(row["NIK"] || row["Nik"] || "").trim();
+                            const tglLahir = String(row["Tanggal Lahir"] || row["TGL_LAHIR"] || row["Tgl Lahir"] || "").trim();
+                            const jk = String(row["Jenis Kelamin"] || row["JENIS_KELAMIN"] || row["L/P"] || "L").trim().toUpperCase();
+                            
+                            // Menangkap kolom Alamat / RT / RW dengan lebih lengkap
+                            let alamat = String(row["Alamat Lengkap"] || row["ALAMAT_LENGKAP"] || row["Alamat"] || row["ALAMAT"] || "").trim();
+                            const rt = String(row["RT"] || row["rt"] || "").trim();
+                            const rw = String(row["RW"] || row["rw"] || "").trim();
+                            const dusun = String(row["Dusun"] || row["DUSUN"] || row["Desa"] || "").trim();
+
+                            if ((rt || rw) && !alamat.toLowerCase().includes("rt")) {
+                                let prefixRtRw = "";
+                                if (rt) prefixRtRw += `RT ${rt} `;
+                                if (rw) prefixRtRw += `/ RW ${rw} `;
+                                if (dusun) prefixRtRw += `${dusun} `;
+                                alamat = `${prefixRtRw}${alamat}`.trim();
+                            }
+
+                            dataPemilih.unshift({
+                                id: (Date.now() + idx).toString(),
+                                nama, kk, nik, tglLahir, jk, alamat
+                            });
+                            importedCount++;
+                        }
+                    });
+
+                    localStorage.setItem('pilkades_dps_data', JSON.stringify(dataPemilih));
+                    window.renderAdminPemilihTable();
+                    window.showToast("Import Berhasil!", `Berhasil mengimpor ${importedCount} data pemilih dari Excel.`, "success");
+                    window.switchAdminTab('dps');
+                } catch (err) {
+                    console.error(err);
+                    window.showToast("Gagal Import", "Format file Excel tidak dapat dibaca.", "error");
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        };
+
+        window.handlePublicSearch = function(e) {
+            if (e) e.preventDefault();
+            const rawNama = document.getElementById('publicSearchNama').value;
+            const tgl = document.getElementById('searchTgl').value;
+            const bln = document.getElementById('searchBulan').value;
+            const thn = document.getElementById('searchTahun').value;
+
+            const modalContent = document.getElementById('modalSearchResultContent');
+            if (!modalContent) return;
+
+            const normalizeText = (str) => {
+                if (!str) return '';
+                return String(str)
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]/g, '')
+                    .trim();
+            };
+
+            const cleanSearchNama = normalizeText(rawNama);
+
+            if (!cleanSearchNama) {
+                window.showToast("Lengkapi Form", "Mohon masukkan nama lengkap pemilih.", "error");
+                return;
+            }
+
+            let targetDateISO = '';
+            let targetDateIDN = '';
+            if (tgl && bln && thn) {
+                targetDateISO = `${thn}-${bln}-${tgl}`;
+                targetDateIDN = `${tgl}/${bln}/${thn}`;
+            }
+
+            const found = dataPemilih.filter(p => {
+                const cleanDataNama = normalizeText(p.nama);
+                const matchNama = cleanDataNama.includes(cleanSearchNama) || cleanSearchNama.includes(cleanDataNama);
+                
+                let matchDate = true;
+                if (targetDateISO && p.tglLahir) {
+                    const cleanTgl = String(p.tglLahir).trim();
+                    if (cleanTgl !== '' && cleanTgl !== '-') {
+                        matchDate = cleanTgl.includes(targetDateISO) || 
+                                    cleanTgl.includes(targetDateIDN) || 
+                                    cleanTgl.replace(/[^0-9]/g, '').includes(`${thn}${bln}${tgl}`) ||
+                                    cleanTgl.replace(/[^0-9]/g, '').includes(`${tgl}${bln}${thn}`);
+                    }
+                }
+
+                return matchNama && matchDate;
+            });
+
+            if (found.length > 0) {
+                modalContent.innerHTML = found.map(item => `
+                    <div class="bg-emerald-50/80 border-2 border-emerald-500 rounded-2xl p-5 shadow-lg space-y-4">
+                        <div class="flex items-center justify-between border-b border-emerald-200 pb-3">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold shadow-sm">
+                                <i class="fa-solid fa-circle-check"></i> TERDAFTAR DI DPS
+                            </span>
+                        </div>
+                        
+                        <div class="space-y-3 text-xs">
+                            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm">
+                                <span class="text-stone-500 block text-[10px] font-bold uppercase tracking-wider">Nama Lengkap Pemilih</span>
+                                <span class="font-extrabold text-base text-slate-900 leading-tight block mt-0.5">${escapeHtml(item.nama)}</span>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm">
+                                    <span class="text-stone-500 block text-[10px] font-bold uppercase tracking-wider">Nomor KK</span>
+                                    <span class="font-mono font-bold text-slate-800 text-xs block mt-0.5">${maskData(item.kk)}</span>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm">
+                                    <span class="text-stone-500 block text-[10px] font-bold uppercase tracking-wider">NIK</span>
+                                    <span class="font-mono font-bold text-slate-800 text-xs block mt-0.5">${maskData(item.nik)}</span>
+                                </div>
+                            </div>
+
+                            <div class="bg-white p-3 rounded-xl border border-emerald-100 shadow-sm">
+                                <span class="text-stone-500 block text-[10px] font-bold uppercase tracking-wider">Alamat Lengkap</span>
+                                <span class="font-bold text-slate-800 text-xs block mt-0.5 leading-relaxed">${escapeHtml(item.alamat)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                window.openSearchResultModal();
+                window.showToast("Data Ditemukan", `Ditemukan ${found.length} data pemilih yang sesuai.`, "success");
+            } else {
+                modalContent.innerHTML = `
+                    <div class="bg-red-50/80 border-2 border-red-400 rounded-2xl p-6 text-center space-y-3 shadow-lg">
+                        <div class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto text-2xl shadow-inner border border-red-200">
+                            <i class="fa-solid fa-user-xmark"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-red-800 text-base">TIDAK TERDAFTAR DI DPS</h4>
+                            <p class="text-xs text-stone-600 mt-1 leading-relaxed">
+                                Data atas nama <strong class="text-stone-800 font-extrabold">"${escapeHtml(rawNama)}"</strong> tidak ditemukan pada Daftar Pemilih Sementara Desa Kedawung 2027.
+                            </p>
+                        </div>
+                        <div class="p-3 bg-white rounded-xl border border-red-200 text-[11px] text-stone-500 leading-normal text-left">
+                            <i class="fa-solid fa-circle-info text-amber-500 mr-1"></i> <strong>Tips Pencarian:</strong> Pastikan ejaan nama sudah sesuai KTP. Apabila Anda warga Desa Kedawung namun belum terdaftar, silakan hubungi Panitia Pemilihan atau RT/RW setempat.
+                        </div>
+                    </div>
+                `;
+                window.openSearchResultModal();
+                window.showToast("Tidak Ditemukan", "Data pemilih tidak terdaftar di DPS.", "error");
+            }
+        };
+
+        window.resetPublicSearch = function() {
+            document.getElementById('publicSearchNama').value = '';
+            document.getElementById('searchTgl').value = '';
+            document.getElementById('searchBulan').value = '';
+            document.getElementById('searchTahun').value = '';
+            window.closeSearchResultModal();
+        };
+
+        function maskData(val) {
+            if (!val || val.length < 8) return '----------------';
+            return val.substring(0, 6) + '******' + val.substring(val.length - 4);
+        }
+
+        window.savePengaturan = function(e) {
+            if (e) e.preventDefault();
+            configPemilihan.namaDesa = document.getElementById('cfgNamaDesa').value.trim();
+            configPemilihan.tahun = document.getElementById('cfgTahun').value.trim();
+            configPemilihan.kecamatan = document.getElementById('cfgKecamatan').value.trim();
+            configPemilihan.kabupaten = document.getElementById('cfgKabupaten').value.trim();
+            configPemilihan.tanggal = document.getElementById('cfgTanggal').value.trim();
+            configPemilihan.ketuaPanitia = document.getElementById('cfgKetuaPanitia').value.trim();
+
+            localStorage.setItem('pilkades_cfg_data', JSON.stringify(configPemilihan));
+            applyConfigUI();
+            window.showToast("Pengaturan Disimpan", "Informasi pemilihan berhasil diperbarui.", "success");
+        };
+
+        function applyConfigUI() {
+            const bPilkades = document.getElementById('badgePilkades');
+            const subW = document.getElementById('subTitleWilayah');
+            const fText = document.getElementById('footerText');
+
+            if (bPilkades) bPilkades.innerText = `Pilkades Desa ${configPemilihan.namaDesa} ${configPemilihan.tahun}`;
+            if (subW) subW.innerText = `Desa ${configPemilihan.namaDesa} • Kec. ${configPemilihan.kecamatan}, Kab. ${configPemilihan.kabupaten}`;
+            if (fText) fText.innerText = `© ${configPemilihan.tahun} Panitia Pemilihan Kepala Desa ${configPemilihan.namaDesa}. Hak Cipta Dilindungi.`;
+
+            document.getElementById('cfgNamaDesa').value = configPemilihan.namaDesa || '';
+            document.getElementById('cfgTahun').value = configPemilihan.tahun || '';
+            document.getElementById('cfgKecamatan').value = configPemilihan.kecamatan || '';
+            document.getElementById('cfgKabupaten').value = configPemilihan.kabupaten || '';
+            document.getElementById('cfgTanggal').value = configPemilihan.tanggal || '';
+            document.getElementById('cfgKetuaPanitia').value = configPemilihan.ketuaPanitia || '';
+        }
+
+        window.handleLogoUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const base64Logo = evt.target.result;
+                localStorage.setItem('pilkades_custom_logo', base64Logo);
+                applyLogoUI(base64Logo);
+                window.showToast("Logo Diperbarui", "Logo kustom desa berhasil diunggah.", "success");
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.resetLogoToDefault = function() {
+            localStorage.removeItem('pilkades_custom_logo');
+            applyLogoUI(null);
+            window.showToast("Logo Direset", "Kembali ke logo standar panitia.", "info");
+        };
+
+        function applyLogoUI(logoData) {
+            const headerImg = document.getElementById('headerLogoImg');
+            const headerIcon = document.getElementById('headerLogoIcon');
+            const mainImg = document.getElementById('mainLogoImg');
+            const mainIcon = document.getElementById('mainLogoIcon');
+            const mainSub = document.getElementById('mainLogoSubtext');
+            const prevImg = document.getElementById('previewLogoImg');
+            const prevIcon = document.getElementById('previewLogoIcon');
+            const resetBtn = document.getElementById('resetLogoBtn');
+
+            if (logoData) {
+                if (headerImg) { headerImg.src = logoData; headerImg.classList.remove('hidden'); }
+                if (headerIcon) headerIcon.classList.add('hidden');
+
+                if (mainImg) { mainImg.src = logoData; mainImg.classList.remove('hidden'); }
+                if (mainIcon) mainIcon.classList.add('hidden');
+                if (mainSub) mainSub.classList.add('hidden');
+
+                if (prevImg) { prevImg.src = logoData; prevImg.classList.remove('hidden'); }
+                if (prevIcon) prevIcon.classList.add('hidden');
+                if (resetBtn) resetBtn.classList.remove('hidden');
+            } else {
+                if (headerImg) headerImg.classList.add('hidden');
+                if (headerIcon) headerIcon.classList.remove('hidden');
+
+                if (mainImg) mainImg.classList.add('hidden');
+                if (mainIcon) mainIcon.classList.remove('hidden');
+                if (mainSub) mainSub.classList.remove('hidden');
+
+                if (prevImg) prevImg.classList.add('hidden');
+                if (prevIcon) prevIcon.classList.remove('hidden');
+                if (resetBtn) resetBtn.classList.add('hidden');
+            }
+        }
+
+        window.setNusantaraBg = function(themeName) {
+            const pView = document.getElementById('publicView');
+            if (!pView) return;
+
+            pView.classList.remove('bg-nusantara-bromo', 'bg-nusantara-bali', 'bg-nusantara-rajaampat');
+            pView.classList.add(`bg-nusantara-${themeName}`);
+            localStorage.setItem('pilkades_bg_theme', themeName);
+        };
+
+        window.toggleMobileAdminMenu = function() {
+            const menu = document.getElementById('mobileAdminMenu');
+            if (menu) menu.classList.toggle('hidden');
+        };
+
+        window.onload = function() {
+            applyConfigUI();
+            const savedLogo = localStorage.getItem('pilkades_custom_logo');
+            applyLogoUI(savedLogo);
+
+            const savedBg = localStorage.getItem('pilkades_bg_theme') || 'bromo';
+            window.setNusantaraBg(savedBg);
+
+            if (sessionStorage.getItem('pilkades_admin_logged') === 'true') {
+                window.showAdminDashboard();
+            } else {
+                window.showPublicView();
+            }
+        };
+    </script>
+</body>
+</html>
